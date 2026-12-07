@@ -1,0 +1,24 @@
+SAMPLE JOB DESCRIPTION (FICTIONAL COMPANY - FOR TESTING)
+
+Title: Financial Analyst Intern
+Company: Northbridge Capital Partners
+Location: Kansas City, MO
+
+About the role:
+Support the finance team with monthly reporting and budget analysis during a 10-week summer internship.
+
+Responsibilities:
+- Update monthly financial reports and variance schedules
+- Build and maintain Excel models for budget tracking
+- Pull data from the accounting system and check it for accuracy
+- Prepare short summaries of results for managers
+
+Required qualifications:
+- Pursuing a degree in accounting, finance, or a related field
+- Strong Excel skills, including formulas and pivot tables
+- Clear written and verbal communication
+- Attention to detail
+
+Preferred qualifications:
+- Coursework in managerial accounting or corporate finance
+- Familiarity with SQL or a BI tool

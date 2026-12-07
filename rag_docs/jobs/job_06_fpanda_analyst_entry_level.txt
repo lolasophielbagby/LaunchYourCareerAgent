@@ -1,0 +1,24 @@
+SAMPLE JOB DESCRIPTION (FICTIONAL COMPANY - FOR TESTING)
+
+Title: FP&A Analyst (Entry Level)
+Company: Summit Health Systems
+Location: Kansas City, MO
+
+About the role:
+Join financial planning and analysis to help build budgets and forecasts for hospital operations.
+
+Responsibilities:
+- Build and update budget and forecast models in Excel
+- Analyze variances between actual and planned results
+- Prepare monthly reporting packages for department leaders
+- Partner with operations teams to explain financial results
+
+Required qualifications:
+- Bachelor's degree in finance, accounting, or economics
+- Advanced Excel skills
+- Strong analytical and communication skills
+- Ability to explain numbers to non-finance audiences
+
+Preferred qualifications:
+- SQL experience
+- Internship experience in finance or accounting

@@ -1,0 +1,24 @@
+SAMPLE JOB DESCRIPTION (FICTIONAL COMPANY - FOR TESTING)
+
+Title: Business Analyst Intern
+Company: Lakeshore Logistics
+Location: Kansas City, MO
+
+About the role:
+Help the operations team use data to find ways to reduce costs and improve delivery times.
+
+Responsibilities:
+- Collect and clean operations data
+- Create dashboards and reports
+- Document current processes and suggest improvements
+- Present findings to the team
+
+Required qualifications:
+- Pursuing a degree in business, information systems, or accounting
+- Excel skills
+- Curiosity and problem-solving ability
+- Clear communication
+
+Preferred qualifications:
+- SQL or Python basics
+- Experience with Tableau or Power BI

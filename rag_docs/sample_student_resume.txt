@@ -1,0 +1,36 @@
+SAMPLE STUDENT PROFILE (FICTIONAL - FOR TESTING ONLY)
+
+Name: Jordan Rivera
+Major: Accounting, minor in Information Systems
+Expected graduation: May 2028
+Target role: Financial analyst intern (summer 2027)
+
+EDUCATION
+State University, B.S. Accounting, expected May 2028. GPA 3.4.
+
+COURSES COMPLETED
+- Principles of Financial Accounting
+- Principles of Managerial Accounting
+- Intermediate Accounting I
+- Business Statistics
+- Introduction to Information Systems
+- Business Communication
+
+EXPERIENCE
+Barista, Campus Coffee Shop (August 2025 to present)
+- Prepare drinks and handle cash and card payments during busy shifts.
+- Trained two new employees on the register.
+- Closes the shop and balances the cash drawer at the end of shifts.
+
+Treasurer, Accounting Club (September 2025 to present)
+- Tracks club dues and event expenses in a spreadsheet.
+- Reports the club balance at monthly meetings.
+
+PROJECTS
+Personal budget tracker: built a monthly budget spreadsheet in Excel with categories and totals.
+
+SKILLS
+Excel (formulas, basic pivot tables), Microsoft Word, customer service, teamwork, cash handling.
+
+NOT ON THIS PROFILE (do not assume the student has these)
+SQL, Python, Tableau, Power BI, any internship experience, any certifications.

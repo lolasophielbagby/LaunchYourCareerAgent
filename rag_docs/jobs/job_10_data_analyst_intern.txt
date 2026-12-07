@@ -1,0 +1,24 @@
+SAMPLE JOB DESCRIPTION (FICTIONAL COMPANY - FOR TESTING)
+
+Title: Data Analyst Intern
+Company: Cobalt Consumer Brands
+Location: Remote (US)
+
+About the role:
+Work with the analytics team to turn sales and customer data into insights for marketing and finance.
+
+Responsibilities:
+- Write SQL queries to pull sales and customer data
+- Clean and validate data sets
+- Build charts and dashboards in Tableau
+- Summarize findings in short written reports
+
+Required qualifications:
+- Enrolled in a degree program in a quantitative field
+- Basic SQL knowledge
+- Strong Excel skills
+- Good communication skills
+
+Preferred qualifications:
+- Python or R experience
+- Statistics coursework

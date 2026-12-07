@@ -1,0 +1,24 @@
+SAMPLE JOB DESCRIPTION (FICTIONAL COMPANY - FOR TESTING)
+
+Title: Financial Analyst Intern
+Company: Harlow Retail Group
+Location: Overland Park, KS
+
+About the role:
+Join the corporate finance team and help analyze store performance and product margins.
+
+Responsibilities:
+- Analyze weekly sales and margin data by region
+- Assist with forecast updates for the quarterly review
+- Create charts and tables for leadership presentations
+- Reconcile data between reporting systems
+
+Required qualifications:
+- Currently enrolled in a bachelor's program in business, accounting, or finance
+- Proficiency in Excel
+- Ability to work with large data sets
+- Strong problem-solving skills
+
+Preferred qualifications:
+- Experience with Power BI or Tableau
+- Interest in retail or consumer goods
