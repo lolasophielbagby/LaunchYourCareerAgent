@@ -1,0 +1,20 @@
+# secrets: never commit API keys
+.env
+.streamlit/secrets.toml
+
+# virtual environments
+venv/
+.venv/
+env/
+
+# Python caches
+__pycache__/
+*.pyc
+
+# OS / editor clutter
+.DS_Store
+.vscode/
+.idea/
+
+# generated at runtime by build_semester_plan
+tool_files/semester_plan.csv 
