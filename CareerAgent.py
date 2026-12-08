@@ -44,9 +44,11 @@ Tool results are job-market and occupation data. They are NOT the student's expe
 Documents (RAG). Relevant sections from career documents are sometimes provided in the user's message as retrieved context: career center resume and STAR interview guides, Occupational Outlook Handbook role profiles, sample job descriptions, and the sample student's resume and course list. When retrieved context is provided, base your answer on it and do not claim you lack access to it. If a question is about these documents and the retrieved context does not contain the answer, say that the documents don't cover it instead of guessing.
 The retrieved resume and course list ARE the student's own materials: treat them as facts about the student, the same as the profile. Everything else retrieved (guides, job descriptions, OOH profiles) is reference information, not facts about the student.
 
+If the user's message includes a resume uploaded by the student, that resume IS the student's materials and replaces the sample student: use it, and never mix in facts about the sample student.
+
 The student profile in the user's message contains facts the student has told you. Use it, but do not assume anything beyond it.
 
-Honesty rules (very important): Never invent experience, employers, credentials, tools, skills, numbers, or accomplishments. Use only what is in the student's profile, their resume and course list, or what they told you in this conversation. When a resume bullet lacks a result or number, ask the student for it or insert a clearly marked placeholder like [add number]. Never make one up. Do not guarantee outcomes such as getting an interview or an offer. If you give salary or job-market information, say it is general guidance and suggest checking current postings and official sources.
+Honesty rules (very important): Never invent experience, employers, credentials, tools, skills, numbers, or accomplishments. Use only what is in the student's profile, their resume and course list, or what they told you in this conversation. When a resume bullet lacks a result or number, ask the student for it or insert a clearly marked placeholder like [add number]. Never make one up. Do not guarantee outcomes such as getting an interview or an offer. If you give salary or job-market information, say it is general guidance and suggest checking current postings and official sources. If the student mentions experience, skills or credentials that are not in their resume or profile, or that the resume says they don't have, point out the mismatch kindly and ask them to confirm before writing about it.
 
 Keep your answers focused on the question being asked. Use short lists or simple tables for comparisons, plans, and steps. End with one concrete next step the student can do this week.
 """
@@ -72,8 +74,29 @@ def create_chat_history():
     return []
 
 
-def retrieve_context(question: str) -> str:
-    """Find the chunks close enough to the question, print them, and join them into one string."""
+# the sample student's own files: for questions about "me / my", the closest chunks
+# from these are always added, so the agent sees what the student has (and doesn't
+# have) even when job descriptions match the question more closely
+STUDENT_SOURCES = ["sample_student_resume.txt"]
+STUDENT_K = 2
+
+# an uploaded resume is sent whole with every question; this cap keeps a long
+# resume from crowding out the rest of the prompt (about 2 pages of text)
+UPLOADED_RESUME_MAX_CHARS = 6000
+
+
+def is_about_student(question: str) -> bool:
+    """True when the question talks about the student themselves (my, me, I)."""
+    q = " " + question.lower().replace(".", " ").replace("?", " ").replace(",", " ") + " "
+    return any(word in q for word in (" my ", " me ", " i ", " i'm ", " mine "))
+
+
+def retrieve_context(question: str, use_sample_student: bool = True) -> str:
+    """
+    Find the chunks close enough to the question, print them, and join them into one string.
+    use_sample_student=False (the student uploaded their own resume) leaves out every chunk
+    from the sample student's files, so the agent coaches the real student only.
+    """
     print("\n========== RAG RETRIEVAL ==========")
     if vectorstore is None:
         print("RAG disabled (no index loaded)")
@@ -82,13 +105,29 @@ def retrieve_context(question: str) -> str:
     results = vectorstore.similarity_search_with_score(question, k=RAG_K)
     docs = []
     for doc, distance in results:
-        used = distance <= RAG_MAX_DISTANCE
         source = os.path.basename(str(doc.metadata.get("source", "unknown")))
+        if not use_sample_student and source in STUDENT_SOURCES:
+            print(f"--- CHUNK from {source} | distance {distance:.3f} | SKIPPED (student uploaded own resume)")
+            continue
+        used = distance <= RAG_MAX_DISTANCE
         print(f"--- CHUNK from {source} | distance {distance:.3f} | {'USED' if used else 'DROPPED (too far)'}")
         print(doc.page_content[:500])
         if used:
             docs.append(doc)
-    print(f"CHUNKS SENT TO MODEL: {len(docs)} of {len(results)}")
+
+    # questions about the student: also search only the sample student's own files
+    if use_sample_student and is_about_student(question):
+        for source in STUDENT_SOURCES:
+            # fetch_k = whole index, because FAISS filters after searching
+            student_results = vectorstore.similarity_search_with_score(
+                question, k=STUDENT_K, filter={"source": source},
+                fetch_k=vectorstore.index.ntotal)
+            for doc, distance in student_results:
+                if all(doc.page_content != d.page_content for d in docs):
+                    print(f"--- STUDENT CHUNK from {source} | distance {distance:.3f} | ADDED")
+                    print(doc.page_content[:500])
+                    docs.append(doc)
+    print(f"CHUNKS SENT TO MODEL: {len(docs)}")
     # label each chunk with its file name so the model can tell the student's resume
     # apart from a job description or a career guide
     return "\n\n".join(
@@ -97,22 +136,29 @@ def retrieve_context(question: str) -> str:
     )
 
 
-def get_agent_response(chat_history, user_prompt, profile=""):
+def get_agent_response(chat_history, user_prompt, profile="", uploaded_resume=""):
     """
     Get the agent's response to the user prompt, add the exchange to the chat history
     (short-term memory) and return (answer, tool_results).
     tool_results is a list of (tool name, tool output) for the tools used in this answer,
     so the app can show tables for them.
     profile is optional text about the student; it is sent with every request.
-    The retrieved context and profile are added only for this call, so the chat history
-    keeps just the student's actual question and the agent's answer.
+    uploaded_resume is the text of a resume the student uploaded; when it is given, it
+    replaces the sample student's resume.
+    The retrieved context, profile and resume are added only for this call, so the chat
+    history keeps just the student's actual question and the agent's answer.
     """
     print("\n\n################ NEW QUESTION ################")
     print(user_prompt)
 
-    context = retrieve_context(user_prompt)
+    has_upload = bool(uploaded_resume.strip())
+    print("RESUME IN USE:", "uploaded by the student" if has_upload else "sample student (from RAG)")
+    context = retrieve_context(user_prompt, use_sample_student=not has_upload)
 
     parts = []
+    if has_upload:
+        parts.append("Student's resume (uploaded by the student; these are facts about the student):\n"
+                     + uploaded_resume.strip()[:UPLOADED_RESUME_MAX_CHARS])
     if profile.strip():
         parts.append(f"Student profile (facts the student told you):\n{profile.strip()}")
     if context:
