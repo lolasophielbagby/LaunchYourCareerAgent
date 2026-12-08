@@ -20,9 +20,10 @@ FAISS_INDEX_DIR = "faiss_index"
 # k=4: enough to cover a guide section plus a job description without flooding the prompt
 RAG_K = 4
 # FAISS returns a distance: lower = closer match. Chunks farther than this are dropped so
-# off-topic questions ("hi", "find me jobs in Denver") don't get unrelated context.
-# Tuned by printing the distances for on-topic and off-topic questions.
-RAG_MAX_DISTANCE = 1.0
+# off-topic questions don't get unrelated context. Tuned from the terminal: on-topic
+# questions scored 0.32-0.43 ("audit associate jobs in Kansas City"), an unrelated one
+# scored 0.53-0.54 ("registered nurse jobs in Denver"), so 0.47 sits between them.
+RAG_MAX_DISTANCE = 0.47
 
 # the system prompt sets the overall behavior of the agent and gives it a persona
 system_prompt = """
