@@ -2,6 +2,7 @@ import os
 import json
 import pandas as pd
 import streamlit as st
+from pypdf import PdfReader
 from CareerAgent import create_chat_history, get_agent_response
 from Career_Tools import PLAN_FILE
 
@@ -21,6 +22,19 @@ TOOL_LABELS = {
 }
 
 STATUS_OPTIONS = ["Not started", "In progress", "Done"]
+
+
+def read_resume(file) -> str:
+    """Pull the text out of an uploaded PDF or TXT resume. Returns '' if nothing is readable."""
+    try:
+        if file.name.lower().endswith(".pdf"):
+            reader = PdfReader(file)
+            return "\n".join((page.extract_text() or "") for page in reader.pages).strip()
+        return file.getvalue().decode("utf-8", errors="ignore").strip()
+    except Exception as e:
+        st.warning(f"Could not read {file.name}: {e}")
+        return ""
+
 
 st.set_page_config(page_title="Launch - Career Coach", page_icon=agent_icon)
 
@@ -65,6 +79,20 @@ if "plan_df" not in st.session_state:
 
 # sidebar with profile, coaching mode, and buttons
 with st.sidebar:
+    # resume upload: when a student uploads their own, it replaces the sample student
+    st.header("📄 Your resume")
+    uploaded_file = st.file_uploader("Upload your resume (PDF or TXT)", type=["pdf", "txt"])
+    resume_text = ""
+    if uploaded_file is not None:
+        resume_text = read_resume(uploaded_file)
+        if resume_text:
+            st.success(f"Coaching you from {uploaded_file.name}")
+        else:
+            st.warning("No text found in that file (a scanned PDF has none). Try a TXT or a text-based PDF.")
+    else:
+        st.caption("No resume uploaded: Launch coaches the sample student.")
+
+    st.divider()
     st.header("🎓 Your profile")
     major = st.text_input("Major", placeholder="e.g. Marketing")
     grad = st.text_input("Graduation date", placeholder="e.g. May 2028")
@@ -182,7 +210,7 @@ if user_prompt:
             with st.chat_message("assistant", avatar=AVATARS["assistant"]):
                 with st.spinner("Launch is thinking..."):
                     answer, tool_results = get_agent_response(
-                        st.session_state.chat_history, user_prompt, profile)
+                        st.session_state.chat_history, user_prompt, profile, resume_text)
         except Exception as e:
             # the history is only updated after a successful call, so nothing to roll back
             st.error(f"Something went wrong talking to the agent: {e}")
